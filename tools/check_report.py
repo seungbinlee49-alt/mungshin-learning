@@ -34,7 +34,9 @@ def main():
         if parsed.scheme or parsed.netloc:continue
         if parsed.path:assert (SITE/unquote(parsed.path)).is_file(),link
         elif parsed.fragment:assert parsed.fragment in page.ids,link
-    assert not list(SITE.rglob('*.png')) and not list(SITE.rglob('*.jpg')),'Raw photographic assets are not part of this report.'
+    # Only the reviewed UI screenshot may contain public shelter photos; no raw training images.
+    images={p.relative_to(SITE).as_posix() for p in SITE.rglob('*') if p.suffix.lower() in {'.png','.jpg','.jpeg','.webp'}}
+    assert images=={'assets/demo-preview.webp'},'Unexpected photographic asset in public report.'
     for suffix in ['*.npz','*.joblib','*.zip']:assert not list(ROOT.glob('**/'+suffix)),f'Nonpublic research artifact: {suffix}'
     print('PASS: 96 source-aligned conditions, final metrics, ablation, unique IDs, local links, and public asset boundary.')
 if __name__=='__main__':main()
