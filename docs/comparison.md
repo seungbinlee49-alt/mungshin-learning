@@ -1,143 +1,135 @@
-# 동일 설정으로 통일한 최종 모델 전체 비교
+# Final model comparisons under a unified protocol
 
-이 문서는 앞선 ‘오답 19개·내부 설정 선택’ 모델 비교표를 대체한다. 이번에는 모든 분류기·학습량·사진 장수 조건을 하나의 실험 규약으로 통일했다. 모든 수치는 Top-1 / Top-3(%).
+This comparison replaces earlier tables using 19 negatives and inner hyperparameter selection. All classifiers, training sizes, and photo counts now share one protocol. Values are Top-1 / Top-3 (%).
 
-## 핵심 해석
+## Main findings
 
-- 확정 로지스틱을 유지할 만하다. 160쌍·3장 학습의 단일 평가22.22/53.89%, 3장 평균 평가26.67/61.50%가 그대로 재현됐다.
-- 선형 SVM과 RankSVM도 비슷한 수준이다. 3장 학습·단일 평가 RankSVM22.33/54.06%와 로지스틱의 차이는 매우 작다. 3장 평균 평가에서도 RankSVM27.17/60.17%로 Top-1은 약간 높지만 Top-3는 낮아, 분명한 우월성을 보여주는 결과가 아니다.
-- 학습 장수가 늘면 모든 지표가 반드시 오르지는 않는다. 로지스틱의 3장 평균 평가에서 2장 학습27.67/58.33%, 3장 학습26.67/61.50%다. Top-1과 Top-3가 다른 방향으로 움직이는 작은 차이를 구분해야 한다.
-- 학습 장수만 늘리는 효과는 비교적 작다. 로지스틱 단일 평가의 1→3장 학습은21.06/50.28%→22.22/53.89%다. 반면 3장 학습을 유지하고 평가 입력을1→3장으로 늘리면22.22/53.89%→26.67/61.50%다.
-- 같은 평가 대상에서 학습 관계 수 증가가 도움이 됐다. 로지스틱3장 학습의 40→160쌍은 단일 평가17.39/44.70%→22.22/53.89%, 3장 평균 평가18.50/47.89%→26.67/61.50%다. 이는 현재 범위의 학습 곡선이며300쌍 성능 보장은 아니다.
+- The selected logistic model was reproduced: 22.22/53.89% with single-photo evaluation and 26.67/61.50% with three-photo mean evaluation, using 160 training pairs and three training photos.
+- Linear SVM and RankSVM were similar. RankSVM reached 22.33/54.06% in single-photo evaluation. Its three-photo result, 27.17/60.17%, has slightly higher Top-1 but lower Top-3 than logistic regression; it does not establish superiority.
+- More training photos did not improve every metric monotonically. Logistic three-photo mean evaluation changed from 27.67/58.33% with two training photos to 26.67/61.50% with three.
+- Increasing training photos from one to three changed logistic single-photo results from 21.06/50.28% to 22.22/53.89%. Holding three-photo training fixed and increasing evaluation inputs from one to three changed 22.22/53.89% to 26.67/61.50%. These are different effects.
+- With three-photo training, increasing training relationships from 40 to 160 improved logistic single-photo results from 17.39/44.70% to 22.22/53.89%, and three-photo evaluation from 18.50/47.89% to 26.67/61.50%. This curve does not guarantee performance at 300 pairs.
 
-## 공통 고정 설정
+## Shared fixed settings
 
-- 전체 HOG+다중 반경 LBP+HSV 2,724차원＋기존 정렬 눈 LBP20. 전처리·배율·눈 좌표·사진별 결합 방식 고정.
-- 지정한 학습 사진 1/2/3장의 특징 평균 → 사람·개 각각 학습 자료로만 PCA8 → 출력 L2 → 교차곱64.
-- 모든 분류기에 **학습 집합의 모든 오답**을 사용. n쌍이면 정답 n개, 오답 n(n−1)개다. 정답·오답 가중치 합은 각각0.5, 전체1이다.
-- 같은 가중 StandardScaler를 같은 학습 쌍에 맞춘다. 네 모델의 scaler 통계 일치를 각 경우마다 검사한다.
-- Logistic λ=0.01, Linear SVM λ=0.01, RankSVM λ=0.01, RBF-SVM C=1,000·gamma=scale로 사전 고정. RBF는 가중치 합1 단위다. 내부 설정 선택과 바깥 평가 후 설정 변경은 하지 않는다.
-- 서로 다른 모델에서 규제 숫자가 같다고 용량이 같다는 뜻은 아니다. 고정 설정에서 분류기 종류를 바꾸는 비교이며, 각 모델을 광범위하게 최적화한 비교는 아니다.
-- RankSVM은 같은 보호자의 정답−오답 특징 차이를 학습하는 목적함수 때문에 입력 행 구성이 다르지만, 원본 관계·사용 오답·특징·pair scaler는 동일하다. 절편 없이 대칭 차이 표본을 사용하고 가중치 합1을 유지한다.
-- 200개 관계를 독립 세트로 취급, 원래 5-fold×3seed 고정. fold별 평가40쌍, 후보10마리를 모든 조건에서 동일하게 유지.
-- 학습 사진은 원래 path0 선택. 단일 사진 평가는 세 cyclic 경로를 평균하고, 3장 평균 평가는 세 장을 평균한 벡터로 한 번 평가한다. 학습1/2/3장 각각 두 평가 조건을 모두 적용한다.
-- 실제 학습량40/80/120/160쌍. 작은 학습량은 같은 중첩 순열3개로 반복하며, 모든 모델에서 같은 부분집합을 쓴다. 160쌍은 세 부분집합 반복이 동일하므로 한 번만 학습한다.
-- 눈이 보이지 않는 개 사진2장의 눈 벡터는 선택된 유효 **학습 사진** 평균으로 대체한다. 관계·원본 전체 특징은 유지한다.
+- Global HOG + multi-scale LBP + HSV (2,724 dimensions), plus aligned eye LBP20. Preprocessing, scale, coordinates, and per-photo fusion are fixed.
+- Average selected 1/2/3 training photo features → separate human/dog PCA8 fitted on training data → L2 → cross-products64.
+- All classifiers use **all training negatives**: n positive and n(n−1) negative pairs. Each class has total weight 0.5, summing to 1.
+- The weighted StandardScaler is fitted on the same training pairs. Scaler statistics are checked for equality across the four classifiers in every condition.
+- Logistic, Linear SVM, and RankSVM use λ=0.01. RBF-SVM uses C=1,000, gamma=scale, with weights summing to 1. No inner selection or setting changes after outer evaluation are used in this comparison.
+- Equal regularization numbers do not imply equal model capacity across different losses. This is a fixed-setting comparison, not extensive optimization of each classifier.
+- RankSVM uses symmetric positive-minus-negative differences for the same owner, without an intercept and with total weight 1. Its source relationships, negatives, features, and pair scaler are identical to the other models.
+- Treat 200 relationships as independent sets. Retain fixed five-fold × three-seed splits, 40 test relationships per fold, and the same 10 candidates in every condition.
+- Training uses the original path0 selection. Single-photo evaluation averages metrics across three cyclic routes. Three-photo mean evaluation scores averaged vectors once. Both evaluation modes apply to every training photo count.
+- Training sizes are 40/80/120/160 relationships. Smaller sizes use three shared nested permutations and the same subsets across models. The repeated 160-pair subset is fitted once.
+- For two dog photos with invisible eyes, replace only the eye vector with the corresponding role’s valid selected **training-photo** mean. Retain the relationship and global features.
 
-## 모델별·학습 사진 수 비교 — 단일 사진 평가
+## Classifier × training photo count — single-photo evaluation
 
-각 fold의 학습 관계160쌍 기준이다. 평가 입력을 한 장으로 고정해 학습 사진 수 효과를 본다.
+160 training relationships per fold. Evaluation uses one photo per subject per score.
 
-| 모델 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Model | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 로지스틱 회귀 | 21.06 / 50.28 | 22.11 / 52.50 | 22.22 / 53.89 |
-| 선형 SVM | 20.72 / 49.72 | 22.11 / 52.17 | 21.72 / 53.61 |
+| Logistic regression | 21.06 / 50.28 | 22.11 / 52.50 | 22.22 / 53.89 |
+| Linear SVM | 20.72 / 49.72 | 22.11 / 52.17 | 21.72 / 53.61 |
 | RBF-SVM | 18.11 / 47.67 | 20.28 / 50.50 | 20.56 / 51.39 |
 | RankSVM | 20.78 / 50.39 | 22.50 / 53.22 | 22.33 / 54.06 |
 
-## 모델별·학습 사진 수 비교 — 3장 평균 평가
+## Classifier × training photo count — three-photo mean evaluation
 
-이번 표는 **모든 학습 조건에서 평가 사진을 3장** 사용한다. 이전의 ‘학습과 같은 장수로 평가’ 표와 구분한다.
+Evaluation uses three photos in every training condition, unlike evaluation using the same photo count as training.
 
-| 모델 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Model | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 로지스틱 회귀 | 22.00 / 55.17 | 27.67 / 58.33 | 26.67 / 61.50 |
-| 선형 SVM | 22.50 / 54.83 | 27.67 / 58.00 | 26.50 / 61.50 |
+| Logistic regression | 22.00 / 55.17 | 27.67 / 58.33 | 26.67 / 61.50 |
+| Linear SVM | 22.50 / 54.83 | 27.67 / 58.00 | 26.50 / 61.50 |
 | RBF-SVM | 21.83 / 52.33 | 25.83 / 59.00 | 25.67 / 58.50 |
 | RankSVM | 22.33 / 54.67 | 27.50 / 57.17 | 27.17 / 60.17 |
 
-## 학습량 증가 — 로지스틱 회귀
+## Training-size curve — Logistic regression, single-photo evaluation
 
-단일 사진 평가:
-
-| 실제 학습 관계 수 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Training relationships | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 40쌍 | 15.46 / 41.94 | 16.83 / 43.39 | 17.39 / 44.70 |
-| 80쌍 | 17.78 / 47.46 | 19.59 / 48.61 | 20.78 / 49.11 |
-| 120쌍 | 19.78 / 49.50 | 20.59 / 50.28 | 20.98 / 51.33 |
-| 160쌍 | 21.06 / 50.28 | 22.11 / 52.50 | 22.22 / 53.89 |
+| 40 pairs | 15.46 / 41.94 | 16.83 / 43.39 | 17.39 / 44.70 |
+| 80 pairs | 17.78 / 47.46 | 19.59 / 48.61 | 20.78 / 49.11 |
+| 120 pairs | 19.78 / 49.50 | 20.59 / 50.28 | 20.98 / 51.33 |
+| 160 pairs | 21.06 / 50.28 | 22.11 / 52.50 | 22.22 / 53.89 |
 
-3장 평균 평가:
+## Training-size curve — Logistic regression, three-photo mean evaluation
 
-| 실제 학습 관계 수 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Training relationships | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 40쌍 | 16.67 / 44.61 | 17.83 / 46.56 | 18.50 / 47.89 |
-| 80쌍 | 20.78 / 51.06 | 22.78 / 53.67 | 23.83 / 54.33 |
-| 120쌍 | 21.33 / 54.33 | 24.67 / 56.00 | 24.72 / 57.56 |
-| 160쌍 | 22.00 / 55.17 | 27.67 / 58.33 | 26.67 / 61.50 |
+| 40 pairs | 16.67 / 44.61 | 17.83 / 46.56 | 18.50 / 47.89 |
+| 80 pairs | 20.78 / 51.06 | 22.78 / 53.67 | 23.83 / 54.33 |
+| 120 pairs | 21.33 / 54.33 | 24.67 / 56.00 | 24.72 / 57.56 |
+| 160 pairs | 22.00 / 55.17 | 27.67 / 58.33 | 26.67 / 61.50 |
 
-## 학습량 증가 — 선형 SVM
+## Training-size curve — Linear SVM, single-photo evaluation
 
-단일 사진 평가:
-
-| 실제 학습 관계 수 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Training relationships | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 40쌍 | 15.44 / 41.96 | 16.76 / 43.15 | 17.26 / 44.00 |
-| 80쌍 | 17.93 / 47.17 | 19.39 / 48.39 | 20.94 / 49.09 |
-| 120쌍 | 19.78 / 49.41 | 20.56 / 50.13 | 21.17 / 51.41 |
-| 160쌍 | 20.72 / 49.72 | 22.11 / 52.17 | 21.72 / 53.61 |
+| 40 pairs | 15.44 / 41.96 | 16.76 / 43.15 | 17.26 / 44.00 |
+| 80 pairs | 17.93 / 47.17 | 19.39 / 48.39 | 20.94 / 49.09 |
+| 120 pairs | 19.78 / 49.41 | 20.56 / 50.13 | 21.17 / 51.41 |
+| 160 pairs | 20.72 / 49.72 | 22.11 / 52.17 | 21.72 / 53.61 |
 
-3장 평균 평가:
+## Training-size curve — Linear SVM, three-photo mean evaluation
 
-| 실제 학습 관계 수 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Training relationships | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 40쌍 | 16.94 / 44.17 | 17.89 / 46.78 | 17.83 / 47.83 |
-| 80쌍 | 20.33 / 51.22 | 22.33 / 53.89 | 23.94 / 54.28 |
-| 120쌍 | 21.06 / 54.56 | 24.44 / 55.33 | 24.83 / 57.67 |
-| 160쌍 | 22.50 / 54.83 | 27.67 / 58.00 | 26.50 / 61.50 |
+| 40 pairs | 16.94 / 44.17 | 17.89 / 46.78 | 17.83 / 47.83 |
+| 80 pairs | 20.33 / 51.22 | 22.33 / 53.89 | 23.94 / 54.28 |
+| 120 pairs | 21.06 / 54.56 | 24.44 / 55.33 | 24.83 / 57.67 |
+| 160 pairs | 22.50 / 54.83 | 27.67 / 58.00 | 26.50 / 61.50 |
 
-## 학습량 증가 — RBF-SVM
+## Training-size curve — RBF-SVM, single-photo evaluation
 
-단일 사진 평가:
-
-| 실제 학습 관계 수 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Training relationships | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 40쌍 | 14.81 / 39.87 | 15.74 / 41.04 | 17.00 / 44.22 |
-| 80쌍 | 16.28 / 45.02 | 17.54 / 46.19 | 18.81 / 47.67 |
-| 120쌍 | 18.13 / 46.78 | 19.63 / 49.22 | 19.44 / 50.83 |
-| 160쌍 | 18.11 / 47.67 | 20.28 / 50.50 | 20.56 / 51.39 |
+| 40 pairs | 14.81 / 39.87 | 15.74 / 41.04 | 17.00 / 44.22 |
+| 80 pairs | 16.28 / 45.02 | 17.54 / 46.19 | 18.81 / 47.67 |
+| 120 pairs | 18.13 / 46.78 | 19.63 / 49.22 | 19.44 / 50.83 |
+| 160 pairs | 18.11 / 47.67 | 20.28 / 50.50 | 20.56 / 51.39 |
 
-3장 평균 평가:
+## Training-size curve — RBF-SVM, three-photo mean evaluation
 
-| 실제 학습 관계 수 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Training relationships | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 40쌍 | 15.89 / 42.56 | 16.50 / 43.44 | 18.22 / 46.89 |
-| 80쌍 | 17.39 / 47.50 | 20.44 / 50.61 | 22.28 / 53.78 |
-| 120쌍 | 19.11 / 51.39 | 23.22 / 55.61 | 25.67 / 56.11 |
-| 160쌍 | 21.83 / 52.33 | 25.83 / 59.00 | 25.67 / 58.50 |
+| 40 pairs | 15.89 / 42.56 | 16.50 / 43.44 | 18.22 / 46.89 |
+| 80 pairs | 17.39 / 47.50 | 20.44 / 50.61 | 22.28 / 53.78 |
+| 120 pairs | 19.11 / 51.39 | 23.22 / 55.61 | 25.67 / 56.11 |
+| 160 pairs | 21.83 / 52.33 | 25.83 / 59.00 | 25.67 / 58.50 |
 
-## 학습량 증가 — RankSVM
+## Training-size curve — RankSVM, single-photo evaluation
 
-단일 사진 평가:
-
-| 실제 학습 관계 수 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Training relationships | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 40쌍 | 15.57 / 41.04 | 16.46 / 42.59 | 17.06 / 43.48 |
-| 80쌍 | 17.76 / 47.24 | 19.93 / 48.33 | 20.67 / 48.96 |
-| 120쌍 | 19.67 / 49.24 | 20.76 / 50.20 | 20.91 / 51.46 |
-| 160쌍 | 20.78 / 50.39 | 22.50 / 53.22 | 22.33 / 54.06 |
+| 40 pairs | 15.57 / 41.04 | 16.46 / 42.59 | 17.06 / 43.48 |
+| 80 pairs | 17.76 / 47.24 | 19.93 / 48.33 | 20.67 / 48.96 |
+| 120 pairs | 19.67 / 49.24 | 20.76 / 50.20 | 20.91 / 51.46 |
+| 160 pairs | 20.78 / 50.39 | 22.50 / 53.22 | 22.33 / 54.06 |
 
-3장 평균 평가:
+## Training-size curve — RankSVM, three-photo mean evaluation
 
-| 실제 학습 관계 수 | 1장 학습 | 2장 학습 | 3장 학습 |
+| Training relationships | 1 training photo | 2 training photos | 3 training photos |
 |---|---:|---:|---:|
-| 40쌍 | 16.39 / 43.56 | 17.78 / 45.56 | 19.06 / 46.61 |
-| 80쌍 | 20.39 / 50.39 | 22.67 / 53.06 | 23.00 / 53.83 |
-| 120쌍 | 20.83 / 54.39 | 24.61 / 56.17 | 25.06 / 57.56 |
-| 160쌍 | 22.33 / 54.67 | 27.50 / 57.17 | 27.17 / 60.17 |
+| 40 pairs | 16.39 / 43.56 | 17.78 / 45.56 | 19.06 / 46.61 |
+| 80 pairs | 20.39 / 50.39 | 22.67 / 53.06 | 23.00 / 53.83 |
+| 120 pairs | 20.83 / 54.39 | 24.61 / 56.17 | 25.06 / 57.56 |
+| 160 pairs | 22.33 / 54.67 | 27.50 / 57.17 | 27.17 / 60.17 |
 
-## 검증과 해석 범위
+## Checks and interpretation
 
-- 기존 전체 오답·고정 로지스틱의 모든 학습량·사진 수 조건에서 예측을 재현했다. 로지스틱 행은 모델 비교표·사진 장수 표·학습량 표에서 동일한 결과를 사용한다.
-- 모든 모델의 학습 쌍 수·정답 수·pair scaler 통계 일치를 검사했다. 작은 학습 집합의 포함 관계와 평가 집합 분리도 확인했다.
-- 무작위 기대값은 Top-1 10%, Top-3 30%다.
-- 40/80/120/160은 실제 학습 관계 수다. 200쌍 전체 학습 결과나 새로운 독립 데이터셋50/100/150/200개 실험으로 바꾸어 부르면 안 된다.
-- `conditional_intervals.csv`, `paired_vs_LR.csv`는 관계200개를 단위로 계산한 조건부 bootstrap 구간이다. 반복 seed·사진 경로를 독립 사람처럼 세지 않는다. 학습모델을 bootstrap마다 재학습하거나 과거 방법 탐색을 보정한 구간은 아니다.
-- 같은200쌍을 방법 개발에 반복 사용했다. 평가 누출 방지와 별개로, 새로운 독립 최종 검증이 완료된 것은 아니다. 작은 모델 간 차이를 확정 우위로 해석하지 않는다.
-- 같은 분할·사진·모델 설정·난수를 고정하므로 실행할 때마다 점수가 임의로 바뀌는 비교가 아니다.
+- Existing all-negative, fixed-logistic predictions were reproduced at every training size and photo count. The classifier, photo-count, and learning-curve tables share the same logistic results.
+- Training-pair counts, positive counts, and pair-scaler statistics match across models. Nested subset inclusion and test separation were checked.
+- Random expectations are 10% Top-1 and 30% Top-3.
+- 40/80/120/160 are actual training relationship counts. They are not training on all 200 pairs or experiments with independent datasets of 50/100/150/200 pairs.
+- `conditional_intervals.csv` and `paired_vs_LR.csv` contain conditional bootstrap intervals over 200 relationship units. Seeds and photo routes are not independent participants. Models are not refitted per replicate, and earlier exploration is not adjusted for.
+- Repeated use of these 200 pairs during development means leakage prevention alone does not provide an independent final validation. Small model differences are not conclusive superiority.
+- Fixed splits, photos, model settings, and random seeds make this comparison reproducible rather than arbitrarily changing between runs.
 
-## 결과 파일
+## Result files
 
-`runs/unified_final_comparison_v1/summary.csv`에 4모델×4학습량×3학습사진수×2평가조건=96행이 있다. `predictions.csv`는 후보·관계별 결과, `case_checks.csv`와 `checks.json`은 공통 조건 검증, `protocol.json`은 사전 고정 설정이다.
+`runs/unified_final_comparison_v1/summary.csv` has 96 rows: 4 models × 4 training sizes × 3 training photo counts × 2 evaluation modes. `predictions.csv` contains candidate/relationship-level results; `case_checks.csv` and `checks.json` verify shared conditions; `protocol.json` records fixed settings.
 
-기존 로지스틱 학습 결과는 설정을 변경하지 않고 검산 후 재사용했다. 같은 모델의 전체 실험을 새로 학습한 것처럼 부풀려 집계하지 않는다. 다른 세 모델은 동일 전체 오답 조건으로 학습했다. 모든 실행은 완료됐으며 PPT는 변경하지 않았다.
+Existing logistic fits were checked and reused without changing settings; they are not counted as a newly retrained full experiment. The other three classifiers were trained with the same all-negative protocol. All runs are complete.

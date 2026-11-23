@@ -1,59 +1,59 @@
-# 멍신러닝 · Mungshin Learning
+# Mungshin Learning
 
-**주인을 보면 개가 보일까요?** 200쌍의 보호자–반려견 사진에서 관계를 학습하는 전통 머신러닝 프로젝트입니다.
+**Can photos match dogs and owners?** A classical machine learning project that learns relationships from photographs of 200 owner–dog pairs.
 
-**[웹 보고서](https://seungbinlee49-alt.github.io/mungshin-learning/)** · [모델·평가 설명](docs/method.md) · [동일 설정 전체 비교](docs/comparison.md) · [특징 제거 실험](docs/ablation.md) · [실험 코드](experiments/)
+**[Web report](https://seungbinlee49-alt.github.io/mungshin-learning/)** · [Method and evaluation](docs/method.md) · [Matched comparisons](docs/comparison.md) · [Feature ablation](docs/ablation.md) · [Experiment code](experiments/)
 
-## 대표 결과
+## Main results
 
-200개 관계, 사람·개 각 3장, 총 1,200장. 관계 단위 5-fold × 3seed, 매 분할 학습160쌍/평가40쌍, 후보10마리입니다. 학습은 대상별3장 특징 평균입니다.
+The dataset contains 200 relationships, with three human and three dog photos per relationship: 1,200 images in total. Relationship-level five-fold cross-validation is repeated with three seeds. Each split uses 160 training pairs and 40 test pairs, with 10 candidate dogs per query. Training uses the mean of three photo feature vectors per subject.
 
-| 평가 입력 | Top-1 | Top-3 | 무작위 기대값 |
+| Evaluation input | Top-1 | Top-3 | Random expectation |
 |---|---:|---:|---|
-| 단일 사진 | **22.22%** | **53.89%** | 10% / 30% |
-| 3장 특징 평균 | 26.67% | 61.50% | 10% / 30% |
+| Single photo | **22.22%** | **53.89%** | 10% / 30% |
+| Three-photo feature mean | 26.67% | 61.50% | 10% / 30% |
 
-단일 평가에서는 점수 계산마다 사람1장·개별1장만 사용하며, 고정된 세 cyclic 사진 경로의 지표를 평균합니다. 3장 특징을 평균한 뒤 평가하는 것과 구분합니다.
+Single-photo evaluation uses one human photo and one photo per dog in each score, averaging metrics across three fixed cyclic photo routes. It does not average three photo feature vectors before scoring.
 
-같은200쌍을 방법 개발에 반복 사용했습니다. 위 수치는 반복 교차검증 결과로, 탐색에 쓰지 않은 새로운 독립 최종 평가 성능은 아닙니다. 관계 예측을 외형적 닮음의 인과 증거나 입양 적합성 확률로 해석하지 않습니다.
+The same 200 pairs were repeatedly used during method development. These are repeated cross-validation results, not a final evaluation on new data untouched by exploration. Relationship prediction is not causal evidence of physical resemblance or a probability of adoption suitability.
 
-## 방법
+## Method
 
 ```text
-전체 HOG1764 + 다중 uniform LBP864 + alpha 가중 HSV96
-                         + 정렬 눈 LBP20
-          → 정규화·결합 → 학습 사진 특징 평균 → L2
-          → 사람/개 별도 PCA8 → L2
-          → 교차곱64 → 가중 StandardScaler
-          → 로지스틱(λ=.01) → 후보 순위
+Global HOG1764 + multi-scale uniform LBP864 + alpha-weighted HSV96
+                         + aligned eye LBP20
+          → normalize and concatenate → training photo feature mean → L2
+          → separate human / dog PCA8 → L2
+          → cross-products64 → weighted StandardScaler
+          → logistic regression (λ=.01) → candidate ranking
 ```
 
-PCA·결측 대체·표준화·관계 학습은 해당 학습 fold만 사용합니다. 로지스틱·선형SVM·RBF-SVM·RankSVM을 동일 특징/분할/후보/전체오답 조건으로 비교했습니다.
+PCA, imputation, standardization, and relationship learning use the training fold only. Logistic regression, Linear SVM, RBF-SVM, and RankSVM are compared with identical features, splits, candidates, and all training negatives.
 
-## 저장소 구성
+## Repository structure
 
-- `site/`: 설치·빌드 없이 열리는 한국어 연구 보고서, SVG 그래프, 집계 결과 CSV/JSON
-- `docs/`: 방법, 고정 비교, 최신 제거 실험, 보조 2지선다 결과
-- `experiments/`: 실제 사용한 특징 추출·PCA·관계 학습 코드와 로컬 데이터용 실행기
-- `evidence/`: 완료된 실험의 검산 기록과 집계 차이
-- `tools/`: 공개 보고서 자료 생성·검사
-- `.github/workflows/pages.yml`: 자료 검사 후 GitHub Pages 배포
+- `site/`: build-free English research report, SVG charts, and aggregate CSV/JSON results
+- `docs/`: methods, matched comparisons, final ablation, and supplementary two-choice evaluation
+- `experiments/`: feature extraction, PCA, relationship-learning code, and a runner for local research data
+- `evidence/`: completed experiment checks and aggregate differences
+- `tools/`: public report data assembly and validation
+- `.github/workflows/pages.yml`: validation and GitHub Pages deployment
 
-학습용 인물·반려견 원본 사진, 수동 눈 좌표, 이미지 특징 캐시, 관계별 예측 및 학습 모델은 공개하지 않습니다. 공개 집계표는 사진 데이터 없이 확인할 수 있습니다. 전체 모델 재현은 로컬 연구 자료가 필요하며 [실험 안내](experiments/README.md)를 참고하세요. 로컬 시연 앱은 실제 보호기관 3곳의 공고 사진 30마리를 활용한 별도 프로젝트이며, 이 정적 웹 보고서에서 서버 추론을 제공하지 않습니다.
+Original training photos, manual eye coordinates, feature caches, relationship-level predictions, and trained models are not public. Aggregate results can be checked without the photo data. Full model reproduction requires local research data; see the [experiment instructions](experiments/README.md). The local demo is a separate project using public notice photos of 30 dogs from three shelters. This static report does not provide server-side inference.
 
-## 보고서 로컬 확인
+## Preview locally
 
 ```bash
 python tools/check_report.py
 python -m http.server 8000 --directory site
 ```
 
-http://localhost:8000 에서 확인합니다. 그래프와 평가 조건 전환은 `file://` 대신 HTTP로 여는 것이 좋습니다. 표와 원문은 JavaScript 없이도 읽을 수 있습니다.
+Open [localhost:8000](http://localhost:8000). Use HTTP rather than `file://` for charts and evaluation switching. Tables and report text remain readable without JavaScript.
 
-집계 CSV가 바뀌면 `python tools/assemble_report_data.py`로 웹용JSON을 다시 만듭니다. 모델을 새로 학습하는 명령이 아닙니다.
+After updating aggregate CSV files, run `python tools/assemble_report_data.py` to regenerate the web JSON. This command does not retrain models.
 
 ## GitHub Pages
 
-저장소 **Settings → Pages → Build and deployment → Source: GitHub Actions**로 설정하면 main push 시 웹 보고서를 배포합니다. 배포 대상은 `site/`만이며 연구 데이터나 실행 서버는 포함되지 않습니다.
+Set **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pushes to main deploy the report after validation. Only `site/` is deployed; research data and the demo server are not included.
 
-실험 기준: 2026-11-02 이후 최종 동일 설정·특징 제거 기록. 보고서 정리: 2026-11-18.
+Experiment basis: final matched comparisons and feature ablation recorded from November 2, 2026 onward. English report updated November 23, 2026.

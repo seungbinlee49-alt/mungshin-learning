@@ -1,20 +1,20 @@
-# 최종 로지스틱의 2지선다 평가
+# Two-choice evaluation of the final logistic model
 
-최종 모델·학습 설정을 바꾸거나 재학습하지 않고, 저장된15개 로지스틱을 사용했다. **학습3장 평균·평가단일사진**이다. 기존5-fold×3seed 및 사진3cyclic path를 유지했다.
+We reused the 15 saved logistic models without retraining or changing their settings. Training averages three photos; **evaluation uses single photos**. The original five-fold × three-seed splits and three cyclic photo routes are retained.
 
-| 평가 | 정답률 | 무작위 기대값 |
+| Evaluation | Accuracy | Random expectation |
 |---|---:|---:|
-| 실제 개1마리 vs 다른 평가 개1마리: 오답39마리를 각각 비교한 평균 | 67.66% | 50% |
-| 기존10후보의 오답9마리를 각각 비교한 평균 | 68.07% | 50% |
+| Actual dog vs one other test dog, averaged over 39 distractors separately | 67.66% | 50% |
+| Actual dog vs each of the nine distractors in the original 10-candidate task | 68.07% | 50% |
 
-주 결과는 **67.66%**다. 각 바깥 평가fold의40개 관계 안에서 실제 개와 다른 개를 하나씩 비교했다. 한 번에40마리 중 고르는 정확도가 아니라, ‘정답1＋오답1’인39개의 서로 다른 문제를 평균한 정확도다. 동일 점수는0.5점이다.
+The main result is **67.66%**. Within each outer test fold’s 40 relationships, the actual dog is compared with each other dog separately. This averages 39 distinct two-choice problems; it is not accuracy for choosing among 40 dogs at once. Ties count as 0.5.
 
-이는 해당 평가 풀에서 오답을 균등하게 한 마리 고를 때의 기대 정답률이다. 유리한 오답 하나를 고른 결과나, 10후보 정확도에서 단순 환산한 값이 아니다.
+This is the expected accuracy when uniformly choosing one distractor from the test pool. It neither selects a favorable distractor nor converts the 10-candidate accuracy arithmetically.
 
-단일 사진query1,800개에서 총70,200개의2지선다 점수를 계산했다. 독립 관계는200개이며70,200개의 독립 사람 자료가 생긴 것은 아니다. 관계별반복을 먼저 평균한 조건부bootstrap95%구간은65.05~70.22%다. 학습을bootstrap마다다시한구간이나과거탐색보정구간은아니다.
+The 1,800 single-photo queries yield 70,200 two-choice comparisons. There are still only 200 independent relationship units, not 70,200 independent participants. After averaging repetitions within relationships, the conditional bootstrap 95% interval is 65.05–70.22%. Models are not refitted in each bootstrap replicate, and intervals do not adjust for earlier exploration.
 
-원래10후보 Top-1 22.22%, Top-3 53.89%가 그대로 재현됐고, 1,800개query의기존지표와일치했다. 후보수와문제난이도가다르므로2지선다와10후보숫자를직접적인성능개선으로설명하지않는다.
+The original 10-candidate Top-1 22.22% and Top-3 53.89% were reproduced and matched the existing metrics across all 1,800 queries. Different candidate counts and difficulty prevent interpreting two-choice results as a direct performance improvement.
 
-두 개의사람–개쌍중하나를고르는시트실험이나, 두사람과두개의일대일전체배정을맞히는실험과는별도설정이다. 또한HSV의촬영출처단서가능성을이시험으로없앤것은아니다.
+This differs from choosing between sheets containing two sets of human–dog pairs, or finding a complete one-to-one assignment between two people and two dogs. It also does not rule out photographic source cues in HSV.
 
-코드: `final_logistic_two_choice.py`. 상세자료: `runs/final_logistic_two_choice_v1/`의summary.csv,query_results.csv,pair_results.csv,by_seed.csv,checks.json. 실행은완료됐다.
+Code: `final_logistic_two_choice.py`. Detailed results are in `runs/final_logistic_two_choice_v1/`: summary.csv, query_results.csv, pair_results.csv, by_seed.csv, and checks.json. The experiment is complete.

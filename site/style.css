@@ -7,3 +7,15 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .demo-screen{margin:28px 0 22px}.demo-screen img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}.demo-screen figcaption{font-size:11px;line-height:1.8;color:var(--muted);margin-top:10px}.demo-screen figcaption a{text-underline-offset:3px}
+
+/* English copy uses natural word wrapping while retaining the report layout. */
+html[lang=en] body{font-family:"Segoe UI",system-ui,sans-serif;word-break:normal;overflow-wrap:break-word}
+html[lang=en] .brand{letter-spacing:-.5px}
+html[lang=en] .hero h1{letter-spacing:-.045em;font-size:clamp(42px,5.5vw,74px)}
+html[lang=en] h2,html[lang=en] h3{letter-spacing:-.025em}
+html[lang=en] .split-figure span{white-space:normal}
+html[lang=en] .chart text{font-family:"Segoe UI",system-ui,sans-serif}
+html[lang=en] .dataset-strip strong>span{font-family:inherit;letter-spacing:0}
+html[lang=en] .evaluation-switch button{padding:9px 15px}
+@media(max-width:780px){html[lang=en] .brand{font-size:17px}html[lang=en] .site-header nav{gap:14px}html[lang=en] .hero h1{font-size:44px}html[lang=en] .hero-figure{gap:8px}html[lang=en] .relation{min-width:130px}html[lang=en] .relation small{max-width:130px}html[lang=en] body{font-size:16px}}
+@media(max-width:450px){html[lang=en] .hero h1{font-size:36px}html[lang=en] .brand{font-size:15px;gap:6px}html[lang=en] .brand img{width:29px;height:29px}html[lang=en] .portrait{width:74px}html[lang=en] .relation{min-width:120px}html[lang=en] .relation small{max-width:120px;font-size:8px}html[lang=en] .dataset-strip strong{font-size:27px}html[lang=en] .dataset-strip strong>span{display:block;padding:0}html[lang=en] .evaluation-switch button{font-size:11px;padding:8px 10px}html[lang=en] .headline-result p{font-size:11px}html[lang=en] .headline-result small{display:block;margin:0}html[lang=en] .finding h3{font-size:22px}html[lang=en] .site-footer{align-items:flex-start}}
