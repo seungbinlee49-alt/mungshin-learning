@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "completed_fits": 7,
+  "public_runner_summary_matches_source": true,
+  "maximum_summary_absolute_error": 0.0,
+  "training_sizes": [
+    100,
+    200,
+    300
+  ]
+}

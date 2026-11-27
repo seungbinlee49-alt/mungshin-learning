@@ -1,0 +1,93 @@
+[
+  {
+    "training_pairs": 100,
+    "seed": 20261101,
+    "positive_rows": 100,
+    "negative_rows": 9900,
+    "training_pair_rows": 10000,
+    "pca_training_rows": 100,
+    "iterations": [
+      16
+    ],
+    "exact_candidate_expectation_verified": true,
+    "full300_previous_score_max_error": null
+  },
+  {
+    "training_pairs": 100,
+    "seed": 20261102,
+    "positive_rows": 100,
+    "negative_rows": 9900,
+    "training_pair_rows": 10000,
+    "pca_training_rows": 100,
+    "iterations": [
+      17
+    ],
+    "exact_candidate_expectation_verified": true,
+    "full300_previous_score_max_error": null
+  },
+  {
+    "training_pairs": 100,
+    "seed": 20261103,
+    "positive_rows": 100,
+    "negative_rows": 9900,
+    "training_pair_rows": 10000,
+    "pca_training_rows": 100,
+    "iterations": [
+      17
+    ],
+    "exact_candidate_expectation_verified": true,
+    "full300_previous_score_max_error": null
+  },
+  {
+    "training_pairs": 200,
+    "seed": 20261101,
+    "positive_rows": 200,
+    "negative_rows": 39800,
+    "training_pair_rows": 40000,
+    "pca_training_rows": 200,
+    "iterations": [
+      12
+    ],
+    "exact_candidate_expectation_verified": true,
+    "full300_previous_score_max_error": null
+  },
+  {
+    "training_pairs": 200,
+    "seed": 20261102,
+    "positive_rows": 200,
+    "negative_rows": 39800,
+    "training_pair_rows": 40000,
+    "pca_training_rows": 200,
+    "iterations": [
+      13
+    ],
+    "exact_candidate_expectation_verified": true,
+    "full300_previous_score_max_error": null
+  },
+  {
+    "training_pairs": 200,
+    "seed": 20261103,
+    "positive_rows": 200,
+    "negative_rows": 39800,
+    "training_pair_rows": 40000,
+    "pca_training_rows": 200,
+    "iterations": [
+      13
+    ],
+    "exact_candidate_expectation_verified": true,
+    "full300_previous_score_max_error": null
+  },
+  {
+    "training_pairs": 300,
+    "seed": 20261101,
+    "positive_rows": 300,
+    "negative_rows": 89700,
+    "training_pair_rows": 90000,
+    "pca_training_rows": 300,
+    "iterations": [
+      11
+    ],
+    "exact_candidate_expectation_verified": true,
+    "full300_previous_score_max_error": 0.0
+  }
+]

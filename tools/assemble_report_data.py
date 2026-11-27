@@ -7,10 +7,11 @@ def rows(name):
         out=list(csv.DictReader(f))
     for row in out:
         for k,v in row.items():
-            if k in ['actual_train_size','train_photos','eval_photos','n_eval_photos']:row[k]=int(v)
-            elif k in ['top1','top3','mrr']:row[k]=float(v)
+            if k in ['actual_train_size','train_photos','eval_photos','n_eval_photos','training_pairs','subset_draws','subset_seed']:row[k]=int(v)
+            elif k in ['top1','top3','mrr','top1_mean','top3_mean','top1_min','top1_max','top3_min','top3_max']:row[k]=float(v)
     return out
 if __name__=='__main__':
     result=dict(comparison=rows('model_comparison.csv'),ablation=rows('feature_ablation.csv'),selection=rows('pca_selection.csv'),units='fraction',candidates=10,relations=200,train_per_fold=160,test_per_fold=40,folds=5,seeds=3)
+    result['holdout']=dict(curve=rows('holdout_learning_curve.csv'),subsets=rows('holdout_subset_results.csv'),protocol=json.loads((ROOT/'site/data/holdout_protocol.json').read_text(encoding='utf8')))
     (ROOT/'site/data/results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-    print('Built public report data: 96 comparison conditions.')
+    print('Built public report data: final 300/50 evaluation and 96 development comparison conditions.')

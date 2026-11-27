@@ -35,3 +35,24 @@ Completed training checkpoints are saved and reused in `outputs/`. Original data
 `prepare_features.py --check-samples` recomputes features for 14 actual images and compares them with the cache, in a local environment containing source images and coordinates. It does not generate features without source images.
 
 The reported research model uses manual preprocessing and traditional descriptors. Pretrained models used for automatic cutout/eye detection in the demo are not included here.
+
+## Final 300-pair / 50-pair evaluation
+
+`run_holdout.py` trains the fixed logistic model at 100, 200, and 300 relationships and computes exact ten-candidate expected Top-1 / Top-3. `holdout.py` contains the training and evaluation functions. It requires a separately supplied local NPZ feature archive; do not upload it to this repository.
+
+For each role `person` / `dog`, include these arrays, with rows aligned by actual relationship:
+
+| Key | Shape |
+|---|---|
+| `train_{role}_global` | (300, 3, 2724) |
+| `train_{role}_eye` | (300, 3, 20) |
+| `test_{role}_global` | (50, 1, 2724) |
+| `test_{role}_eye` | (50, 1, 20) |
+
+Global descriptors use the existing extraction functions. Eye vectors use aligned eye centers and the pooled 20-dimensional descriptor in `prepare_features.py`; missing eyes are NaN. Photos retain the supplied local training/test order. The row alignment, preprocessing, and feature values must match the research archive to reproduce its numbers.
+
+```bash
+python experiments/run_holdout.py --features /path/to/local/holdout_features.npz --output /path/to/new/local/results
+```
+
+Install the dependencies in `requirements-holdout.txt`. Keep outputs outside the public checkout. The output includes seven fitted models, score matrices, a summary, and per-subset aggregate results. Seeds 20261101/20261102/20261103 produce nested 100/200-pair subsets; all 300 pairs are trained once. No parameter selection is performed in this runner.

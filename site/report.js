@@ -13,12 +13,19 @@ function barChart(rows,dual=true){
  rows.forEach((r,i)=>{const y=22+i*rowH;s+=text(left-16,y+11,r.label,'bar-label','end');for(const [j,key] of (dual?['top1','top3']:['top3']).entries()){const yy=y+j*20,value=r[key]*100;s+=`<rect x="${left}" y="${yy-4}" width="${value/max*width}" height="13" rx="2" fill="${dual?colors[key]:(i===0?colors.top1:colors.top3)}"><title>${r.label} ${key==='top1'?'Top-1':'Top-3'} ${value.toFixed(2)}%</title></rect>`+text(left+value/max*width+7,yy+7,value.toFixed(2),'value-label');}});
  return svg(s,height,dual?`Classifier comparison, ${evaluation===1?'single-photo':'three-photo mean'} evaluation`:'Single-photo feature ablation, Top-3');
 }
-function learningChart(rows){
- const l=55,r=560,t=24,b=248;let s='';const x=i=>l+i*(r-l)/3,y=v=>b-v/70*(b-t);
+function learningChart(rows,label='Top-1 and Top-3 with 40, 80, 120, and 160 training pairs'){
+ const l=55,r=560,t=24,b=248;let s='';const x=i=>l+i*(r-l)/(rows.length-1),y=v=>b-v/70*(b-t);
  for(let v=0;v<=70;v+=10){s+=`<line class="grid-line" x1="${l}" x2="${r+55}" y1="${y(v)}" y2="${y(v)}"/>`+text(l-12,y(v)+4,`${v}%`,'','end');}
  for(const [v,label] of [[10,'Random Top-1'],[30,'Random Top-3']]){s+=`<line class="baseline" x1="${l}" x2="${r+55}" y1="${y(v)}" y2="${y(v)}"/>`+text(l+8,y(v)-7,label,'baseline-label');}
- for(const key of ['top1','top3']){s+=`<polyline points="${rows.map((row,i)=>`${x(i)},${y(row[key]*100)}`).join(' ')}" fill="none" stroke="${colors[key]}" stroke-width="2.5"/>`;rows.forEach((row,i)=>{const value=row[key]*100;s+=`<circle cx="${x(i)}" cy="${y(value)}" r="4.5" fill="${colors[key]}"><title>${row.actual_train_size} pairs ${key} ${value.toFixed(2)}%</title></circle>`+text(x(i),y(value)-12,value.toFixed(2),'value-label','middle');});s+=text(r+13,y(rows[3][key]*100)+5,key==='top1'?'Top-1':'Top-3','series-label');}
- rows.forEach((row,i)=>{s+=text(x(i),b+25,`${row.actual_train_size} pairs`,'','middle');});s+=text((l+r)/2,b+51,'Training relationships','','middle');return svg(s,310,'Top-1 and Top-3 with 40, 80, 120, and 160 training pairs');
+ for(const key of ['top1','top3']){s+=`<polyline points="${rows.map((row,i)=>`${x(i)},${y(row[key]*100)}`).join(' ')}" fill="none" stroke="${colors[key]}" stroke-width="2.5"/>`;rows.forEach((row,i)=>{const value=row[key]*100;s+=`<circle cx="${x(i)}" cy="${y(value)}" r="4.5" fill="${colors[key]}"><title>${row.actual_train_size} pairs ${key} ${value.toFixed(2)}%</title></circle>`+text(x(i),y(value)-12,value.toFixed(2),'value-label','middle');});s+=text(r+13,y(rows[rows.length-1][key]*100)+5,key==='top1'?'Top-1':'Top-3','series-label');}
+ rows.forEach((row,i)=>{s+=text(x(i),b+25,`${row.actual_train_size} pairs`,'','middle');});s+=text((l+r)/2,b+51,'Training relationships','','middle');return svg(s,310,label);
+}
+function renderHoldout(){
+ const curve=data.holdout.curve.map(r=>({actual_train_size:r.training_pairs,top1:r.top1_mean,top3:r.top3_mean}));
+ const full=curve.find(r=>r.actual_train_size===300);
+ $('holdoutTop1').innerHTML=pct(full.top1)+'<span>%</span>';$('holdoutTop3').innerHTML=pct(full.top3)+'<span>%</span>';
+ $('holdoutLearningRows').innerHTML=curve.map(r=>`<tr class="${r.actual_train_size===300?'selected-row':''}"><td>${r.actual_train_size} pairs</td><td>${pct(r.top1)}</td><td>${pct(r.top3)}</td></tr>`).join('');
+ $('holdoutLearningChart').innerHTML=learningChart(curve,'Final 50-pair evaluation: 100, 200, and 300 training relationships');
 }
 function render(){
  const rows=data.comparison.filter(r=>r.eval_photos===evaluation);
@@ -34,7 +41,7 @@ function render(){
  document.querySelectorAll('[data-eval]').forEach(b=>{const on=Number(b.dataset.eval)===evaluation;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
 }
 document.querySelectorAll('[data-eval]').forEach(b=>b.addEventListener('click',()=>{if(!data)return;evaluation=Number(b.dataset.eval);render();}));
-async function init(){try{const response=await fetch('data/results.json');if(!response.ok)throw Error('data');data=await response.json();render();$('ablationChart').innerHTML=barChart(data.ablation.map(r=>({...r,label:names[r.name]})),false);}catch{document.querySelectorAll('[data-eval]').forEach(b=>b.disabled=true);$('evalExplanation').textContent='Charts could not be loaded. The tables show single-photo results; download the CSV for all conditions.';}}
+async function init(){try{const response=await fetch('data/results.json');if(!response.ok)throw Error('data');data=await response.json();render();renderHoldout();$('ablationChart').innerHTML=barChart(data.ablation.map(r=>({...r,label:names[r.name]})),false);}catch{document.querySelectorAll('[data-eval]').forEach(b=>b.disabled=true);$('evalExplanation').textContent='Charts could not be loaded. The tables remain available; download the CSV files for all results.';}}
 const links=[...document.querySelectorAll('.toc a')];
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;links.forEach(a=>a.classList.toggle('current',a.hash==='#'+entry.target.id));}},{rootMargin:'-10% 0px -65% 0px'});document.querySelectorAll('article>section').forEach(s=>observer.observe(s));}
 init();

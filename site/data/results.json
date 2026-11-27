@@ -1120,5 +1120,132 @@
   "train_per_fold": 160,
   "test_per_fold": 40,
   "folds": 5,
-  "seeds": 3
+  "seeds": 3,
+  "holdout": {
+    "curve": [
+      {
+        "training_pairs": 100,
+        "subset_draws": 3,
+        "top1_mean": 0.13923918875274513,
+        "top3_mean": 0.4411033213385031,
+        "top1_min": 0.10296822304608598,
+        "top1_max": 0.17783945681447605,
+        "top3_min": 0.41865564027069185,
+        "top3_max": 0.4834915073566393
+      },
+      {
+        "training_pairs": 200,
+        "subset_draws": 3,
+        "top1_mean": 0.1944704206220563,
+        "top3_mean": 0.4821897953625997,
+        "top1_min": 0.16451145068630868,
+        "top1_max": 0.2104032379898061,
+        "top3_min": 0.44833278900584916,
+        "top3_max": 0.5365313564420344
+      },
+      {
+        "training_pairs": 300,
+        "subset_draws": 1,
+        "top1_mean": 0.2229489311522412,
+        "top3_mean": 0.5301782412596018,
+        "top1_min": 0.2229489311522412,
+        "top1_max": 0.2229489311522412,
+        "top3_min": 0.5301782412596018,
+        "top3_max": 0.5301782412596018
+      }
+    ],
+    "subsets": [
+      {
+        "training_pairs": 100,
+        "subset_seed": 20261101,
+        "top1": 0.17783945681447605,
+        "top3": 0.4834915073566393
+      },
+      {
+        "training_pairs": 100,
+        "subset_seed": 20261102,
+        "top1": 0.13690988639767337,
+        "top3": 0.41865564027069185
+      },
+      {
+        "training_pairs": 100,
+        "subset_seed": 20261103,
+        "top1": 0.10296822304608598,
+        "top3": 0.4211628163881781
+      },
+      {
+        "training_pairs": 200,
+        "subset_seed": 20261101,
+        "top1": 0.2104032379898061,
+        "top3": 0.4617052406399154
+      },
+      {
+        "training_pairs": 200,
+        "subset_seed": 20261102,
+        "top1": 0.16451145068630868,
+        "top3": 0.44833278900584916
+      },
+      {
+        "training_pairs": 200,
+        "subset_seed": 20261103,
+        "top1": 0.20849657319005413,
+        "top3": 0.5365313564420344
+      },
+      {
+        "training_pairs": 300,
+        "subset_seed": 20261101,
+        "top1": 0.2229489311522412,
+        "top3": 0.5301782412596018
+      }
+    ],
+    "protocol": {
+      "training_pairs": 300,
+      "test_pairs": 50,
+      "training_images": 1800,
+      "test_images": 100,
+      "train_photos_per_subject": 3,
+      "test_photos_per_subject": 1,
+      "candidates": 10,
+      "feature_dimensions": {
+        "hog": 1764,
+        "global_lbp": 864,
+        "hsv": 96,
+        "eye_lbp": 20
+      },
+      "representation": "L2-normalized photo features; training photo mean; separate human/dog PCA8 fitted on training rows; L2; cross-products64",
+      "classifier": {
+        "name": "logistic",
+        "regularization_lambda": 0.01,
+        "C": 100,
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "tolerance": 1e-08
+      },
+      "training_pairs_design": "n positive and n*(n-1) negative combinations; class weight totals .5 each; weighted StandardScaler",
+      "eye_localization": "Human face landmarks and dog-specific eye contours; aligned eye centers",
+      "missing_eyes": "Replace only the eye vector with the role-specific valid training-photo mean",
+      "evaluation": "Actual dog plus9 distractors uniformly sampled without replacement from49 other test dogs; exact expectation over all candidate sets",
+      "expected_top1": "P(X=0)",
+      "expected_top3": "P(X<=2)",
+      "distribution": "X ~ Hypergeometric(M=49,n=b,N=9); b counts dogs scoring above truth",
+      "training_sizes": [
+        100,
+        200,
+        300
+      ],
+      "subset_seeds": [
+        20261101,
+        20261102,
+        20261103
+      ],
+      "subset_design": "For each seeded permutation of300, first100 is contained in first200. Full300 fitted once.",
+      "aggregation": "100/200: mean over3 training subsets;300: full data once. All conditions use the same50 test pairs.",
+      "preprocessing_fit": "Eye imputation, PCA, scaling and classifier fitted only on selected training rows",
+      "random_expectation": {
+        "top1": 0.1,
+        "top3": 0.3
+      },
+      "units": "fraction"
+    }
+  }
 }

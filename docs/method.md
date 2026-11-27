@@ -4,7 +4,11 @@
 
 Can photo-derived information rank real owner–dog relationships better than chance? The study does not measure causal relationships involving resemblance, personality, preference, or adoption suitability.
 
-## Data and splits
+## Final 300-pair / 50-pair design
+
+The final model learns from 300 relationships (three human and three dog photos each) and scores 50 separate test relationships (one photo per subject). Evaluation averages exactly over every set containing the actual dog and nine uniformly drawn distractors from the other 49 test dogs. Top-1 / Top-3 is **22.29 / 53.02%**. The same fixed model is trained at 100 and 200 pairs using three nested subsets. See [the complete final design](holdout.md).
+
+## Development data and splits
 
 - 200 relationships × (3 human + 3 dog photos) = 1,200 images. Relationships are treated as independent units.
 - All photos of a relationship stay in the same split. Fixed five-fold splits use seeds 20261101/20261102/20261103, with 160 training and 40 test relationships per split.
