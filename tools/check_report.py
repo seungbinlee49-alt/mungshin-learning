@@ -26,7 +26,9 @@ def main():
     for count,t1,t3 in [(1,22.2222222222,53.8888888889),(3,26.6666666667,61.5)]:
         row=next(r for r in obj['comparison'] if (r['model'],r['actual_train_size'],r['train_photos'],r['eval_photos'])==('logistic',160,3,count))
         assert math.isclose(row['top1']*100,t1,abs_tol=1e-8) and math.isclose(row['top3']*100,t3,abs_tol=1e-8)
-    assert obj['candidates']==10 and obj['relations']==200
+    assert obj['candidates']==10 and obj['development']['relations']==200
+    assert obj['schema_version']==2 and obj['primary_study']=='holdout'
+    assert not any(key in obj for key in ['relations','train_per_fold','test_per_fold','folds','seeds'])
     # Final 300/50 results must agree across the seven fits, CSVs, JSON and HTML.
     holdout=obj['holdout'];curve=read_csv('holdout_learning_curve.csv');subsets=read_csv('holdout_subset_results.csv')
     assert len(curve)==3 and len(subsets)==7

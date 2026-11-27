@@ -19,3 +19,14 @@ html[lang=en] .dataset-strip strong>span{font-family:inherit;letter-spacing:0}
 html[lang=en] .evaluation-switch button{padding:9px 15px}
 @media(max-width:780px){html[lang=en] .brand{font-size:17px}html[lang=en] .site-header nav{gap:14px}html[lang=en] .hero h1{font-size:44px}html[lang=en] .hero-figure{gap:8px}html[lang=en] .relation{min-width:130px}html[lang=en] .relation small{max-width:130px}html[lang=en] body{font-size:16px}}
 @media(max-width:450px){html[lang=en] .hero h1{font-size:36px}html[lang=en] .brand{font-size:15px;gap:6px}html[lang=en] .brand img{width:29px;height:29px}html[lang=en] .portrait{width:74px}html[lang=en] .relation{min-width:120px}html[lang=en] .relation small{max-width:120px;font-size:8px}html[lang=en] .dataset-strip strong{font-size:27px}html[lang=en] .dataset-strip strong>span{display:block;padding:0}html[lang=en] .evaluation-switch button{font-size:11px;padding:8px 10px}html[lang=en] .headline-result p{font-size:11px}html[lang=en] .headline-result small{display:block;margin:0}html[lang=en] .finding h3{font-size:22px}html[lang=en] .site-footer{align-items:flex-start}}
+
+/* Keep explanatory text readable and distinguish development-study labels. */
+caption,.chart-note{font-size:12px;color:#5f705c}
+.chart-legend{font-size:12px;color:#5f705c}
+.section-index + .chart-note,.section-index + h2 + .chart-note{display:table;padding:4px 9px;border-left:2px solid var(--sage);background:var(--soft);color:var(--green);font-weight:600;line-height:1.7;margin:0 0 18px}
+@media(max-width:600px){
+ .chart text,.chart .value-label,.chart .bar-label,.chart .series-label{font-size:14px}
+ .chart .baseline-label{font-size:12px;fill:#65765b}
+ html[lang=en] .headline-result p{font-size:12px;min-height:3.9em}
+ html[lang=en] caption{font-size:12px}
+}

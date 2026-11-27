@@ -24,7 +24,7 @@ The final model learns from 300 relationships (three human and three dog photos 
 | HSV | 128×128; 32 bins per channel; alpha-weighted | 96 |
 | Eye uniform LBP | Align eyes in 96×32; two 32×24 patches; P8/R1; pooled 10-bin descriptor per eye | 20 |
 
-Normalize the global 2,724-dimensional and eye 20-dimensional branches, concatenate, and L2-normalize. Average features from the selected 1, 2, or 3 training photos and L2-normalize. For two dog photos with invisible eyes, replace only the eye vector with the corresponding role’s mean over valid selected **training photos**. Retain the relationship and global features.
+Normalize the global 2,724-dimensional and eye 20-dimensional branches, concatenate, and L2-normalize. Average features from the selected 1, 2, or 3 training photos and L2-normalize. When eye features cannot be computed, replace only the eye vector with the corresponding role’s mean over valid selected **training photos**. Retain the relationship and global features.
 
 ## Compression and relationship learning
 
@@ -36,7 +36,7 @@ Normalize the global 2,724-dimensional and eye 20-dimensional branches, concaten
 
 The same regularization number across losses does not imply equal capacity. RankSVM learns positive-minus-negative differences for the same owner, using the same source pairs and pair scaler.
 
-## Evaluation
+## Development evaluation: 200 pairs
 
 Single-photo evaluation uses one human photo and one photo per dog in each score. Metrics are averaged across three cyclic routes, not every possible 3×3 photo combination. Three-photo mean evaluation averages photo vectors first and evaluates once.
 
@@ -44,13 +44,13 @@ With three training photos, single-photo Top-1 / Top-3 is 22.22 / 53.89%; three-
 
 Training sizes 40/80/120/160 are actual training relationship counts with the same test sets. Smaller sizes use three shared nested permutations; the identical 160-pair subset is trained only once.
 
-## Design choices and interpretation
+## Development design choices and interpretation
 
 Global + eye PCA8 (22.22/53.89) was promising relative to global PCA8 (19.78/49.11). Global + eye PCA4 gave 19.28/47.67; separate global4 + eye4 gave 19.39/49.89. These are exploratory results on the current data, not proof of a universal optimum.
 
 In final single-photo ablation, removing HSV, global LBP, or eye LBP reduced Top-3. HOG’s additional benefit was unclear. Collection, cutout boundaries, and photographic conditions may affect features; the results do not establish biological resemblance or personality.
 
-The demo automatically processes uploaded photos and ranks 30 dogs from three shelters’ public notices. This differs from the study’s manual preprocessing and 10-candidate evaluation.
+Research inputs use background-removed photos and aligned eye centers. The demo automatically processes uploaded photos and ranks 30 dogs from three shelters’ public notices.
 
 ## Evidence
 

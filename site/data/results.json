@@ -1,4 +1,20 @@
 {
+  "schema_version": 2,
+  "primary_study": "holdout",
+  "units": "fraction",
+  "candidates": 10,
+  "development": {
+    "relations": 200,
+    "train_per_fold": 160,
+    "test_per_fold": 40,
+    "folds": 5,
+    "seeds": 3,
+    "result_groups": [
+      "comparison",
+      "ablation",
+      "selection"
+    ]
+  },
   "comparison": [
     {
       "model": "logistic",
@@ -1114,13 +1130,6 @@
       "mrr": 0.44719246031746046
     }
   ],
-  "units": "fraction",
-  "candidates": 10,
-  "relations": 200,
-  "train_per_fold": 160,
-  "test_per_fold": 40,
-  "folds": 5,
-  "seeds": 3,
   "holdout": {
     "curve": [
       {

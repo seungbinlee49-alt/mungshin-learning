@@ -6,7 +6,7 @@ Feature extraction, normalization, PCA, cross-product, and classifier functions 
 
 Photos, coordinates, and feature caches are not public. Cloning this repository does not provide a training dataset. Aggregate results in `../site/data/` and `../tools/check_report.py` can be checked without that data.
 
-## With the team’s local data
+## Development experiment: local 200-pair data
 
 Copy the following from the shared research package into `data/` **on your own computer only**:
 
@@ -34,7 +34,7 @@ Completed training checkpoints are saved and reused in `outputs/`. Original data
 
 `prepare_features.py --check-samples` recomputes features for 14 actual images and compares them with the cache, in a local environment containing source images and coordinates. It does not generate features without source images.
 
-The reported research model uses manual preprocessing and traditional descriptors. Pretrained models used for automatic cutout/eye detection in the demo are not included here.
+Research inputs use team-prepared background-removed images and aligned eye centers. The relationship model uses traditional image descriptors. In the final 300-pair experiment, human face landmarks and dog eye contours locate the eye centers. The separate demo also automates uploaded-photo preprocessing.
 
 ## Final 300-pair / 50-pair evaluation
 

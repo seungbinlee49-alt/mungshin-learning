@@ -66,6 +66,8 @@ Open [localhost:8000](http://localhost:8000). Use HTTP rather than `file://` for
 
 After updating aggregate CSV files, run `python tools/assemble_report_data.py` to regenerate the web JSON. This command does not retrain models.
 
+`site/data/results.json` uses schema version 2: `primary_study` points to `holdout`, whose protocol describes the 300 training / 50 test pairs. The `development` object describes the 200-pair experiments in `comparison`, `ablation`, and `selection`. All metric values use fractions.
+
 ## GitHub Pages
 
 Set **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pushes to main deploy the report after validation. Only `site/` is deployed; research data and the demo server are not included.
