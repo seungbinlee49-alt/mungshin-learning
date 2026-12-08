@@ -2,7 +2,7 @@
 
 **Can photos match dogs and owners?** A classical machine learning project trained on 300 owner–dog pairs and evaluated on 50 separate pairs.
 
-**[Web report](https://seungbinlee49-alt.github.io/mungshin-learning/)** · [Method and evaluation](docs/method.md) · [Matched comparisons](docs/comparison.md) · [Feature ablation](docs/ablation.md) · [Experiment code](experiments/)
+**[Web report](https://seungbinlee49-alt.github.io/mungshin-learning/)** · **[Live demo](https://jh18931.github.io/mungshin/)** · [Method and evaluation](docs/method.md) · [Matched comparisons](docs/comparison.md) · [Feature ablation](docs/ablation.md) · [Experiment code](experiments/)
 
 ## Final evaluation: 300 training pairs / 50 test pairs
 
